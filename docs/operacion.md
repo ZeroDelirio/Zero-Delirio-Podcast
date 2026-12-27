@@ -6,6 +6,8 @@ Con `audio.compact_outputs = true`, cada producción nueva deja tres archivos en
 
 Los datos editoriales y el estado de publicación permanecen en SQLite para conservar el historial y reanudar sin duplicar subidas. El RSS y los MP3 de distribución se mantienen en el directorio de cada destino. Son necesarios para que el feed siga funcionando.
 
+La retención de episodios publicados es indefinida: cada ejecución añade al feed un elemento nuevo con GUID propio (`urn:noticias:episode:ID-de-ejecución`) y conserva todos los anteriores. El MP3 se nombra con el título del episodio; si otro episodio ya publicó el mismo título, el archivo se distingue con el sufijo « - ID-de-ejecución» para no sobrescribirlo. Los metadatos de cada episodio viven en `data/public/items/EJECUCIÓN-EPISODIO.json` y son la fuente autoritativa para regenerar el feed con `scripts/rebuild-feed.py`; si un mismo episodio se publica en dos revisiones, el feed conserva la mayor y la anterior deja de aparecer.
+
 El trabajo temporal de síntesis se guarda en `data/work/` mientras se ejecuta. Tras finalizar el audio y guardar su estado se elimina la carpeta temporal propia de esa ejecución. Si falla la síntesis, se conserva para reintentar. No se borran automáticamente ejecuciones antiguas ni archivos de prueba previos. La exportación adicional de `data/podcast.json` y Markdown está desactivada mediante `podcast.export_latest`.
 
 ## Diagnóstico

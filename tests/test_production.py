@@ -93,6 +93,49 @@ class PublicationTests(unittest.TestCase):
                                   if s["stage"] == "publish")["status"], "warning")
             store.close()
 
+    def test_new_run_appends_item_and_preserves_previous(self):
+        with TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            audio = root / "audio.mp3"
+            audio.write_bytes(b"test audio")
+            config = {"provider": "local", "directory": str(root / "public"),
+                      "public_base_url": "", "title": "Noticias", "description": "Diario",
+                      "language": "es"}
+            first = publish(config, {"run_id": 1, "episode_id": 2, "episode_title": "Primera edición"},
+                            {"mp3": str(audio)}, "2026-03-19T08:00:00+00:00")
+            second = publish(config, {"run_id": 2, "episode_id": 3, "episode_title": "Segunda edición"},
+                             {"mp3": str(audio)}, "2026-03-20T08:00:00+00:00")
+            self.assertEqual(first["status"], "staged")
+            self.assertEqual(second["status"], "staged")
+            items = ET.parse(root / "public/feed.xml").findall("./channel/item")
+            self.assertEqual(len(items), 2)
+            self.assertEqual({item.findtext("guid") for item in items},
+                             {"urn:noticias:episode:1", "urn:noticias:episode:2"})
+            self.assertTrue((root / "public/Primera edición.mp3").is_file())
+            self.assertTrue((root / "public/Segunda edición.mp3").is_file())
+            self.assertEqual(sorted(path.name for path in (root / "public/items").glob("*.json")),
+                             ["1-2.json", "2-3.json"])
+
+    def test_same_title_in_different_runs_keeps_distinct_files(self):
+        with TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            audio = root / "audio.mp3"
+            audio.write_bytes(b"test audio")
+            config = {"provider": "local", "directory": str(root / "public"),
+                      "public_base_url": "", "title": "Noticias", "description": "Diario",
+                      "language": "es"}
+            episode = {"run_id": 1, "episode_id": 2, "episode_title": "Noticias del día"}
+            publish(config, episode, {"mp3": str(audio)}, "2026-03-19T08:00:00+00:00")
+            publish(config, dict(episode, run_id=2, episode_id=3), {"mp3": str(audio)},
+                    "2026-03-20T08:00:00+00:00")
+            self.assertTrue((root / "public/Noticias del día.mp3").is_file())
+            self.assertTrue((root / "public/Noticias del día - 2.mp3").is_file())
+            items = ET.parse(root / "public/feed.xml").findall("./channel/item")
+            self.assertEqual(len(items), 2)
+            self.assertEqual(len({item.find("enclosure").get("url") for item in items}), 2)
+            metadata = json.loads((root / "public/items/2-3.json").read_text(encoding="utf-8"))
+            self.assertEqual(metadata["filename"], "Noticias del día - 2.mp3")
+
 
 if __name__ == "__main__":
     unittest.main()
