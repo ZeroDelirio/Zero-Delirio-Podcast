@@ -103,6 +103,12 @@ scripts/publish-github-pages.sh
 
 El script hace `git add data/public`, confirma y empuja a la rama indicada por `PAGES_BRANCH` (por defecto `main`). Si defines `GITHUB_TOKEN` en el entorno, lo usa para la autenticación; si no, emplea las credenciales ya configuradas en git. No guardes nunca el token en el repositorio, en `.git/config` ni en el chat. `PAGES_OWNER` y `PAGES_REPO` permiten apuntar a otro repositorio.
 
+Tras un empuje con cambios nuevos, el script consulta el feed remoto indicado por `public_base_url` y compara el número de `<item>` con el del `feed.xml` local. Si no coinciden tras unos cinco minutos, termina con error y recuerda revisar la ejecución de `pages.yml` en GitHub Actions; el despliegue Pages puede tardar uno o dos minutos.
+
+Para regenerar el feed sin publicar nada, a partir de los registros JSON de `data/public/items/`, ejecuta `python3 scripts/rebuild-feed.py`. Reproduce exactamente la lógica del adaptador (identificadores de episodio y revisiones) y sobrescribe `data/public/feed.xml` de forma atómica.
+
+Limitación conocida: GitHub Pages sirve los `.mp3` con `Content-Type: audio/mp3`, mientras el feed declara `type="audio/mpeg"` según la convención RSS. Los clientes de podcasts aceptan ambos y detectan el contenido por sí mismos, pero algunos validadores estrictos pueden señalar la diferencia.
+
 5. Comprueba en una ventana sin sesión que `https://zerodelirio.github.io/Zero-Delirio-Podcast/data/public/feed.xml` contiene RSS y que cada `enclosure` apunta a una URL HTTPS que descarga su MP3. El primer despliegue puede tardar uno o dos minutos en estar disponible.
 
 ## Capacidad
