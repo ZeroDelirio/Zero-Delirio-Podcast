@@ -13,7 +13,7 @@ from urllib.request import Request, urlopen
 import xml.etree.ElementTree as ET
 
 from noticias.adapters.ming_worker import atomic_json
-from noticias.services.episode_format import clean_title
+from noticias.services.episode_format import clean_title, is_placeholder_title
 
 ITUNES = "http://www.itunes.com/dtds/podcast-1.0.dtd"
 ET.register_namespace("itunes", ITUNES)
@@ -98,6 +98,8 @@ def publish(config, episode, audio, created_at):
     items_dir = directory / "items"
     items_dir.mkdir(parents=True, exist_ok=True)
     title = clean_title(episode.get("episode_title", ""))
+    if is_placeholder_title(title):
+        title = ""
     filename = f"{title}.mp3" if title else f"episodio-{episode['run_id']}-{episode['episode_id']}.mp3"
     if config.get("test_suffix"):
         filename = f"{Path(filename).stem} - prueba {config['test_suffix']}.mp3"

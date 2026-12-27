@@ -17,6 +17,18 @@ TOPICS = {
 }
 
 
+PLACEHOLDER_TITLES = frozenset({
+    "title", "titles", "título", "títulos", "untitled", "sin título",
+    "episode title", "título del episodio", "new title", "nuevo título",
+    "title here", "título aquí", "placeholder", "sample title",
+    "título de ejemplo", "example title", "título", "titulo",
+})
+
+
+def is_placeholder_title(value):
+    return isinstance(value, str) and value.strip().casefold() in PLACEHOLDER_TITLES
+
+
 def clean_title(value):
     if not isinstance(value, str):
         return ""
@@ -25,7 +37,8 @@ def clean_title(value):
 
 
 def valid_title(value):
-    return 1 <= len(value.split()) < 20 and len(value) <= 150 and any(c.isalpha() for c in value)
+    return (1 <= len(value.split()) < 20 and len(value) <= 150
+            and any(c.isalpha() for c in value) and not is_placeholder_title(value))
 
 
 def fallback_title(segments):
@@ -105,7 +118,8 @@ def format_episode(episode, report, title=None, timezone="Europe/Madrid", progra
     stories = {s["id"]: s for s in report.get("stories", [])}
     first = segments[0]["lines"][0]["speaker"]
     last = segments[-1]["lines"][-1]["speaker"]
-    episode["episode_title"] = title or fallback_title(segments)
+    episode["episode_title"] = (
+        title if isinstance(title, str) and valid_title(title) else fallback_title(segments))
     episode["presentation"] = spoken_line(
         first, f"¡Muy buenos días! ¡Bienvenidos a {program}! Qué alegría acompañaros una mañana más. Hoy es {DAYS[day.weekday()]}, "
                f"{day.day} de {MONTHS[day.month-1]} de {day.year}.", "presentation")

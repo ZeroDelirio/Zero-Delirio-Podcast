@@ -6,7 +6,7 @@ import xml.etree.ElementTree as ET
 from noticias.adapters.audio import build_job
 from noticias.adapters.publishing import publish
 from noticias.adapters.quality_worker import tokens, word_error
-from noticias.services.episode_format import clean_title, format_episode, valid_title
+from noticias.services.episode_format import choose_title, clean_title, format_episode, valid_title
 from noticias.services.episode_notes import build_notes, concise_summary, finalize_episode, market_summary
 
 
@@ -60,6 +60,38 @@ class EpisodeFormatTests(unittest.TestCase):
             item = ET.parse(root / "public/feed.xml").find("./channel/item")
             self.assertEqual(item.findtext("title"), "Tipos y ciencia")
             self.assertEqual(item.find("enclosure").get("url").split("/")[-1], "Tipos%20y%20ciencia.mp3")
+
+    def test_placeholder_titles_rejected_at_every_stage(self):
+        from types import SimpleNamespace
+        self.assertFalse(valid_title("title"))
+        self.assertFalse(valid_title("Título"))
+        self.assertEqual(clean_title("Sin título"), "Sin título")
+        model = SimpleNamespace(generate=lambda *args: {"title": "title"})
+        self.assertEqual(choose_title(model, [{"title": "Nuevo océano en Europa"}]),
+                         "Nuevo océano en Europa")
+        format_episode(self.episode, self.report, "title")
+        self.assertEqual(self.episode["episode_title"], "Bancos y tipos")
+
+    def test_publish_falls_back_when_episode_title_is_placeholder(self):
+        self.episode["episode_title"] = "title"
+        with TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / "a.mp3").write_bytes(b"mp3")
+            config = dict(provider="local", directory=str(root / "public"), public_base_url="",
+                          title="Noticias", description="Diario", language="es")
+            publish(config, self.episode, {"mp3": str(root / "a.mp3")}, self.episode["created_at"])
+            item = ET.parse(root / "public/feed.xml").find("./channel/item")
+            self.assertEqual(item.find("enclosure").get("url").split("/")[-1], "episodio-1-2.mp3")
+            self.assertNotIn("title", item.findtext("title").split())
+
+    def test_finalize_rejects_placeholder_title(self):
+        self.episode["episode_title"] = "Title"
+        with TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / "a.mp3").write_bytes(b"mp3")
+            with self.assertRaises(ValueError):
+                finalize_episode(root, self.episode, self.report, {"mp3": str(root / "a.mp3")},
+                                 keep_master=False)
 
     def test_quality_word_errors(self):
         self.assertEqual(tokens("Subió 2 %"), tokens("Subió dos por ciento"))

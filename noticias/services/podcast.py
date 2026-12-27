@@ -16,7 +16,7 @@ from noticias.services.speech_text import spoken_text
 from noticias.services.delivery import TAGS, EMOTIONS, extract_delivery
 from noticias.services.diagnostics import feedback as diagnostic_feedback
 from noticias.services.reader_context import prepare_reader_context
-from noticias.services.episode_format import choose_title, format_episode
+from noticias.services.episode_format import choose_title, format_episode, valid_title
 from noticias.services.episode_notes import concise_summary
 from noticias.services.market_context import market_lines
 
@@ -626,7 +626,7 @@ class PodcastWriter:
                 "segments": segments, "sources": all_sources, "research": research_log,
                 "warnings": warnings}
         title = previous.get("episode_title") if previous else None
-        if not title:
+        if not title or not valid_title(title):
             title = choose_title(self.model, segments, report.get("title_history", ()))
         from datetime import datetime
         from zoneinfo import ZoneInfo

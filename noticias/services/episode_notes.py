@@ -4,7 +4,7 @@ import shutil
 import os
 import re
 
-from noticias.services.episode_format import clean_title
+from noticias.services.episode_format import clean_title, is_placeholder_title
 
 
 def market_summary(markets):
@@ -107,8 +107,8 @@ def named_copy(source, target):
 
 def finalize_episode(directory, episode, report, audio, keep_master=True):
     title = clean_title(episode["episode_title"])
-    if not title:
-        raise ValueError("Título de episodio vacío")
+    if not title or is_placeholder_title(title):
+        raise ValueError("Título de episodio vacío o marcador de posición")
     directory = Path(directory).resolve()
     audio = dict(audio)
     if keep_master:
