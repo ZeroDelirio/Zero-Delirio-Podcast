@@ -9,11 +9,7 @@ La documentación indica el acceso WebDAV `https://onyvo.eu/dav.php/` con las cr
 ## Desde cero
 
 1. Entra en [Onyvo](https://onyvo.eu/) y crea la cuenta desde su opción de registro. El proveedor indica que el registro puede llevar a SMBPos.
-2. Anota el subdominio asignado, por ejemplo `https://zerodeliriopodcast-53b9a9.onyvo.eu/`.
-Username: zerodeliriopodcast-53b9a9
-Password: Aa1!aa122b1e91da
-Sign-in URL: https://onyvo.eu/login.php
-WebDAV URL: https://onyvo.eu/dav.php
+2. Anota el subdominio asignado, por ejemplo `https://zerodeliriopodcast-53b9a9.onyvo.eu/`. Anota también el usuario, la contraseña y la URL WebDAV que te facilite el proveedor. No escribas esas credenciales en este documento ni en el repositorio.
 3. En el gestor de archivos, sube un pequeño archivo de prueba. Comprueba que se abre desde el subdominio público. Localiza la carpeta correspondiente en WebDAV con la dirección que indique el proveedor. Si la raíz WebDAV no corresponde a la raíz del sitio, usa la ruta de escritura correcta de ese sitio.
 4. Edita `config.toml` con las direcciones reales. El siguiente ejemplo usa valores ilustrativos.
 
@@ -77,6 +73,37 @@ unset PODCAST_WEBDAV_USER PODCAST_WEBDAV_PASSWORD
 8. En [iVoox Podcasters](https://podcasters.ivoox.com/), crea un programa mediante «¿Ya tienes un programa?», introduce la URL pública del RSS y pulsa «Comprobar». Completa los datos y la carátula. Para conservar Onyvo como alojamiento, elige «Ahora no» cuando iVoox ofrezca alojarlo. [Guía oficial de importación](https://ivooxpodcasters.zendesk.com/hc/es-es/articles/4407308523665-Importar-podcast-usando-un-feed-RSS).
 
 El banco de pruebas solo publica si seleccionas el destino. Para un destino WebDAV del banco debe existir un RSS remoto legible. La prueba se añade al feed público y puede aparecer en iVoox. El adaptador conserva los elementos remotos existentes. Evita publicar simultáneamente al mismo feed desde dos procesos.
+
+## Opción GitHub Pages
+
+GitHub Pages sirve los archivos del repositorio por HTTPS sin coste y sin límite de subida relevante para este proyecto. Cada episodio ocupa unos 16 MB a 320 kb/s; el repositorio admitiría decenas de episodios antes de rozar los límites anunciados por GitHub, pero conviene revisar el tamaño total con `du -sh data/public` de vez en cuando.
+
+1. En la configuración del repositorio en GitHub, activa Pages con la rama `main` y la carpeta raíz del repositorio. La URL base queda `https://zerodelirio.github.io/Zero-Delirio-Podcast/`.
+2. Configura `config.toml`:
+
+```toml
+[publishing]
+provider = "github-pages"
+directory = "data/public"
+public_base_url = "https://zerodelirio.github.io/Zero-Delirio-Podcast/data/public"
+title = "Zero Delirio"
+description = "Informativo diario de noticias internacionales."
+language = "es"
+author = "Zero Delirio"
+image_url = ""
+```
+
+3. La producción con `provider = "github-pages"` no ejecuta git. El adaptador deja los MP3, el feed y los metadatos en `data/public` y devuelve el estado `prepared`. Los MP3 se siguen del repositorio; `data/public/items/` queda excluido por `.gitignore`.
+4. Para subir los cambios, genera primero el episodio y luego ejecuta el script preparado para ello:
+
+```bash
+.venv/bin/python -m noticias produce --run-id ID
+scripts/publish-github-pages.sh
+```
+
+El script hace `git add data/public`, confirma y empuja a la rama indicada por `PAGES_BRANCH` (por defecto `main`). Si defines `GITHUB_TOKEN` en el entorno, lo usa para la autenticación; si no, emplea las credenciales ya configuradas en git. No guardes nunca el token en el repositorio, en `.git/config` ni en el chat. `PAGES_OWNER` y `PAGES_REPO` permiten apuntar a otro repositorio.
+
+5. Comprueba en una ventana sin sesión que `https://zerodelirio.github.io/Zero-Delirio-Podcast/data/public/feed.xml` contiene RSS y que cada `enclosure` apunta a una URL HTTPS que descarga su MP3. El primer despliegue puede tardar uno o dos minutos en estar disponible.
 
 ## Capacidad
 
