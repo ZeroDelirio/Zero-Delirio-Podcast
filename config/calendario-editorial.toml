@@ -1,0 +1,19 @@
+# Fechas recurrentes y eventos fechados revisados editorialmente.
+[[events]]
+annual = "01-01"
+name = "el Año Nuevo"
+[[events]]
+annual = "01-06"
+name = "el Día de Reyes"
+[[events]]
+annual = "02-14"
+name = "el día de San Valentín"
+[[events]]
+annual = "05-01"
+name = "el Día del Trabajo"
+[[events]]
+annual = "10-12"
+name = "la Fiesta Nacional de España"
+[[events]]
+annual = "12-25"
+name = "la Navidad"

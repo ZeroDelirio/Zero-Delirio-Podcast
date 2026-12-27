@@ -1,0 +1,12 @@
+[Unit]
+Description=Basalt para Zero Delirio
+
+[Service]
+WorkingDirectory=%h/.local/opt/basalt-v0.11.0-linux-x64
+Environment=LD_LIBRARY_PATH=%h/.local/opt/basalt-v0.11.0-linux-x64/cuda
+ExecStart=%h/.local/opt/basalt-v0.11.0-linux-x64/bin/basalt serve models/Qwen4-35B-A3B-STQ-3.000bpw-16GB.basalt --alias qwen4-35b-stq3 --host 127.0.0.1 --port 18080 --max-context 32768 --kv fp16 --ple-io ram --vision dynamic --lazy --idle-unload 600 --grammar
+Restart=on-failure
+RestartSec=10
+
+[Install]
+WantedBy=default.target

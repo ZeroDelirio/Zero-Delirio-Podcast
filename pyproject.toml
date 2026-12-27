@@ -1,0 +1,19 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "zero-delirio"
+version = "0.2.0"
+description = "Recopilación y contraste de noticias internacionales con IA local"
+requires-python = ">=3.11"
+dependencies = ["trafilatura>=2.0,<3", "PySocks>=1.7,<2", "num2words>=0.5.14,<0.6", "googlenewsdecoder==0.2.2", "tzdata>=2024.1; sys_platform == 'win32'"]
+
+[project.scripts]
+noticias = "noticias.cli:main"
+
+[tool.setuptools.packages.find]
+include = ["noticias*"]
+
+[tool.setuptools.package-data]
+"noticias.services" = ["*.html"]

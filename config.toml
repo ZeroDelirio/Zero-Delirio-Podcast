@@ -1,0 +1,309 @@
+[app]
+database = "data/noticias.sqlite3"
+timezone = "Europe/Madrid"
+language = "es"
+lookback_hours = 24
+max_articles_per_feed = 35
+max_candidates = 120
+max_stories = 15
+min_importance = 55
+min_quota_importance = 35
+max_per_topic = 3
+max_per_publisher = 2
+max_related = 5
+fetch_timeout = 20
+fetch_workers = 6
+
+# Objetivos de visibilidad entre noticias que superen el umbral y sean recientes.
+[editorial]
+daily = ["economy", "technology", "markets"]
+medium = ["science", "health", "international_sports", "international_agreements", "international_affairs"]
+occasional = ["national_politics", "local", "entertainment", "environment", "social", "other"]
+
+[quotas]
+economy = 2
+technology = 1
+markets = 1
+science = 1
+health = 1
+international_sports = 1
+international_agreements = 1
+
+[model]
+provider = "basalt"
+base_url = "http://127.0.0.1:18080"
+name = "qwen4-35b-stq3"
+timeout = 300
+max_tokens = 2048
+retry_max_tokens = 4096
+context = 32768 # Debe coincidir con config/basalt.service
+
+[model.rank]
+max_tokens = 4096
+reasoning_budget = 1536
+
+# Descubrimiento indirecto. Se comprueba el dominio de la fuente en cada entrada.
+[[feeds]]
+name = "Reuters vía Google News"
+publisher = "Reuters"
+discovery_source = "reuters.com"
+url = "https://news.google.com/rss/search?q=site%3Areuters.com+when%3A1d&hl=en-US&gl=US&ceid=US%3Aen"
+
+# publisher identifica al medio editorial original. Agrupa aquí sus distintas ediciones.
+[[feeds]]
+name = "BBC World"
+publisher = "BBC"
+url = "https://feeds.bbci.co.uk/news/world/rss.xml"
+
+[[feeds]]
+name = "The Guardian World"
+publisher = "The Guardian"
+url = "https://www.theguardian.com/world/rss"
+
+[[feeds]]
+name = "France 24"
+publisher = "France 24"
+url = "https://www.france24.com/en/rss"
+
+[[feeds]]
+name = "DW World"
+publisher = "Deutsche Welle"
+url = "https://rss.dw.com/rdf/rss-en-world"
+
+[[feeds]]
+name = "NPR World"
+publisher = "NPR"
+url = "https://feeds.npr.org/1004/rss.xml"
+
+[[feeds]]
+name = "Al Jazeera"
+publisher = "Al Jazeera"
+url = "https://www.aljazeera.com/xml/rss/all.xml"
+
+[[feeds]]
+name = "BBC Science"
+publisher = "BBC"
+topic = "science"
+url = "https://feeds.bbci.co.uk/news/science_and_environment/rss.xml"
+
+[[feeds]]
+name = "BBC Health"
+publisher = "BBC"
+topic = "health"
+url = "https://feeds.bbci.co.uk/news/health/rss.xml"
+
+[[feeds]]
+name = "BBC Technology"
+publisher = "BBC"
+topic = "technology"
+url = "https://feeds.bbci.co.uk/news/technology/rss.xml"
+
+[[feeds]]
+name = "BBC Business"
+publisher = "BBC"
+topic = "economy"
+url = "https://feeds.bbci.co.uk/news/business/rss.xml"
+
+[[feeds]]
+name = "Guardian Science"
+publisher = "The Guardian"
+topic = "science"
+url = "https://www.theguardian.com/science/rss"
+
+[[feeds]]
+name = "Guardian Environment"
+publisher = "The Guardian"
+topic = "environment"
+url = "https://www.theguardian.com/environment/rss"
+
+[[feeds]]
+name = "Guardian Technology"
+publisher = "The Guardian"
+topic = "technology"
+url = "https://www.theguardian.com/technology/rss"
+
+[[feeds]]
+name = "Guardian Business"
+publisher = "The Guardian"
+topic = "economy"
+url = "https://www.theguardian.com/business/rss"
+
+[[feeds]]
+name = "Guardian Health"
+publisher = "The Guardian"
+topic = "health"
+url = "https://www.theguardian.com/society/health/rss"
+
+[[feeds]]
+name = "WHO News"
+publisher = "WHO"
+topic = "health"
+url = "https://www.who.int/rss-feeds/news-english.xml"
+
+[[feeds]]
+name = "NASA News"
+publisher = "NASA"
+topic = "science"
+url = "https://www.nasa.gov/rss/dyn/breaking_news.rss"
+
+[[feeds]]
+name = "NPR Science"
+publisher = "NPR"
+topic = "science"
+url = "https://feeds.npr.org/1007/rss.xml"
+
+[[feeds]]
+name = "NPR Health"
+publisher = "NPR"
+topic = "health"
+url = "https://feeds.npr.org/1008/rss.xml"
+
+[[feeds]]
+name = "NPR Technology"
+publisher = "NPR"
+topic = "technology"
+url = "https://feeds.npr.org/1019/rss.xml"
+
+[[feeds]]
+name = "NPR Business"
+publisher = "NPR"
+topic = "economy"
+url = "https://feeds.npr.org/1006/rss.xml"
+
+[markets]
+provider = "yahoo_chart"
+timeout = 15
+enrichment_enabled = true
+workers = 5
+variation_threshold = 1.0
+breadth_minimum = 4
+breadth_threshold = 0.75
+
+# Índices internacionales. Solo se locutan variaciones superiores al umbral absoluto.
+
+[[markets.indices]]
+name = "S&P 500"
+symbol = "^GSPC"
+
+[[markets.indices]]
+name = "STOXX Europe 600"
+symbol = "^STOXX"
+
+[[markets.indices]]
+name = "Nikkei 225"
+symbol = "^N225"
+
+[[markets.indices]]
+name = "CSI 300"
+symbol = "000300.SS"
+
+[[markets.indices]]
+name = "MSCI Emerging Markets"
+symbol = "^MSCIEF"
+
+[[feeds]]
+name = "BBC Sport"
+publisher = "BBC"
+topic = "international_sports"
+url = "https://feeds.bbci.co.uk/sport/rss.xml"
+
+[[feeds]]
+name = "MARCA"
+publisher = "MARCA"
+topic = "international_sports"
+url = "https://www.marca.com/rss/googlenews/portada.xml"
+
+[[feeds]]
+name = "Guardian Sport"
+publisher = "The Guardian"
+topic = "international_sports"
+url = "https://www.theguardian.com/sport/rss"
+
+[[feeds]]
+name = "Guardian Markets"
+publisher = "The Guardian"
+topic = "markets"
+url = "https://www.theguardian.com/business/stock-markets/rss"
+
+[ui]
+auto_open = true
+
+[podcast]
+enabled = true
+program_name = "Zero Delirio"
+title_history_episodes = 14
+singular_threshold = 75
+speakers_file = "config/personajes/voces.toml"
+characters_file = "config/personajes/biblia.md"
+output = "data/podcast.json"
+export_latest = false
+max_research_queries = 2
+research_results = 3
+research_timeout = 15
+max_lines = 7
+# Proporción mínima de menciones breves en episodios nuevos.
+min_brief_fraction = 0.6
+
+# Los dominios se usan para seleccionar resultados de investigación adicional.
+[research_sources]
+"bbc.co.uk" = "BBC"
+"bbc.com" = "BBC"
+"theguardian.com" = "The Guardian"
+"reuters.com" = "Reuters"
+"apnews.com" = "Associated Press"
+"who.int" = "OMS"
+"nasa.gov" = "NASA"
+"dw.com" = "Deutsche Welle"
+"npr.org" = "NPR"
+"aljazeera.com" = "Al Jazeera"
+"france24.com" = "France 24"
+
+[audio]
+enabled = true
+provider = "ming"
+python = ".local/ming/venv/bin/python"
+source = ".local/ming/src"
+model = ".local/ming/model"
+voices = "data/voices"
+output = "data/episodes"
+work = "data/work"
+compact_outputs = true
+ffmpeg = ".local/bin/ffmpeg"
+device = "cuda:0"
+release_model = true
+timeout = 7200
+pause_turn_ms = 180
+pause_news_ms = 650
+mp3_bitrate = "320k"
+loudness_lufs = -19
+target_rms_db = -22
+max_gain_db = 6
+
+[audio.quality]
+enabled = true
+python = ".local/quality/venv/bin/python"
+model = ".local/quality/model"
+voice_attempts = 5
+turn_attempts = 3
+max_wer = 0.25
+min_rms = 0.008
+min_active = 0.20
+max_peak = 0.99
+max_silence_sec = 2.5
+min_words_sec = 0.65
+max_words_sec = 4.5
+
+[publishing]
+# Para publicar en Internet configura public_base_url y el alojamiento.
+provider = "github-pages"
+directory = "data/public"
+public_base_url = "https://zerodelirio.github.io/Zero-Delirio-Podcast/data/public"
+title = "Zero Delirio"
+description = "Zero Delirio, informativo diario de noticias internacionales."
+language = "es"
+author = "Zero Delirio"
+image_url = ""
+# Para WebDAV, la URL apunta al directorio remoto. Las credenciales se leen del entorno.
+webdav_url = ""
+preserve_remote_feed = true
+allow_new_feed = true

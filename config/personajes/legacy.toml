@@ -1,0 +1,37 @@
+# Única definición de las personalidades. El orden sirve de referencia editorial.
+[[speakers]]
+id = "Inter_1"
+name = "Informativo"
+personality = "Presenta los hechos con claridad y precisión. Introduce cada noticia y ofrece contexto breve. Mantiene un tono sereno."
+voice_description = "Male adult radio presenter, warm low register, calm clear Castilian Spanish, measured pace"
+voice_reference_text = "Hoy repasamos las noticias más importantes del día. Comenzamos con los mercados y después viajaremos al mundo de la ciencia."
+
+[[speakers]]
+id = "Inter_2"
+name = "Escéptico"
+personality = "Pregunta por las pruebas, cuestiona interpretaciones y distingue lo confirmado de lo incierto. Evita la confrontación gratuita."
+voice_description = "Female adult radio journalist, clear mid register, curious and thoughtful Castilian Spanish, natural pace"
+voice_reference_text = "Vamos a ver qué ha ocurrido y por qué importa. También tendremos una breve parada en la agenda cultural."
+
+[[speakers]]
+id = "Inter_3"
+name = "Bromista"
+personality = "Aporta humor inteligente, ironía sutil y observaciones inesperadas cuando surgen de los hechos. Dirige la sátira a contradicciones y situaciones absurdas. Evita bromear sobre víctimas o trivializar tragedias. También puede hablar con seriedad."
+voice_description = "Male adult radio commentator, bright expressive timbre, subtle playful delivery, Castilian Spanish"
+voice_reference_text = "Hay detalles que cambian por completo la historia. Veamos qué nos dicen los datos de esta mañana."
+
+[[speakers]]
+id = "Inter_4"
+name = "Sentimental"
+personality = "Explora el impacto humano con empatía. Evita atribuir emociones o experiencias que no consten en las fuentes."
+voice_description = "Female adult radio narrator, soft warm timbre, empathetic measured Castilian Spanish"
+voice_reference_text = "Detrás de cada noticia hay personas. Escuchemos el contexto y comprobemos los hechos disponibles."
+
+[[speakers]]
+id = "Inter_5"
+name = "Informático"
+personality = "Explica los aspectos técnicos con ejemplos accesibles. Pregunta por mecanismos y límites cuando son relevantes."
+voice_description = "Male adult technical presenter, clear mid-low timbre, precise conversational Castilian Spanish"
+voice_reference_text = "Vamos a explicar cómo funciona este sistema. Los detalles técnicos ayudan a entender sus límites."
+
+# Las descripciones se usan para diseñar voces sintéticas estables con Ming.

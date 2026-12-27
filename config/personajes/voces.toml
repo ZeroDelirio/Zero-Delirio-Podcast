@@ -1,0 +1,35 @@
+# Configuración de las voces sintéticas.
+# Este archivo describe únicamente la identidad acústica y el texto de referencia.
+# La biografía, personalidad, cultura y relaciones están definidas en
+# descripcion_interlocutores.md y no deben duplicarse aquí.
+# El orden conserva la referencia editorial del programa.
+
+[[speakers]]
+id = "Inter_1"
+name = "Jordi Gil"
+voice_description = "Adult male voice, approximately 48 years old. Mature, warm low baritone with a subtly textured resonance. Speaks fluent Spanish with a clearly perceptible but restrained Barcelona Catalan-influenced accent. Natural Catalan-influenced intonation and rhythm, without exaggerated regional features or stereotyped pronunciation. Precise consonants, clean articulation, measured pace and calm radio-presenter delivery. Confident, composed and authoritative without sounding theatrical or overly formal. The Spanish must remain fully natural and fluent."
+voice_reference_text = "A ver, conviene poner esta noticia en contexto. Los datos conocidos apuntan en una dirección, pero todavía hay cuestiones que debemos comprobar. Antes de sacar conclusiones, distingamos lo que está confirmado de lo que sigue siendo una hipótesis."
+
+[[speakers]]
+id = "Inter_2"
+name = "Valeria Rodríguez"
+voice_description = "Adult female voice, approximately 34 years old. Warm mid-range register with a smooth, softly velvety timbre and subtle sensual warmth, while remaining professional and conversational. Fluent Spanish with a moderately noticeable, educated urban Colombian accent, using a broadly Andean Colombian reference rather than a strongly local or exaggerated accent. Expressive melodic intonation, agile natural pacing, clear diction and confident phrasing. Can sound playful and lightly teasing without becoming breathy, seductive or theatrical. Serious and composed when the subject requires it."
+voice_reference_text = "Mira, hay algo que me llama la atención y creo que vale la pena detenernos un momento. Una cosa es lo que se anunció y otra muy distinta es lo que realmente sabemos. Ojo con sacar conclusiones demasiado rápido; todavía nos falta una pieza importante."
+
+[[speakers]]
+id = "Inter_3"
+name = "Antón López"
+voice_description = "Adult male voice, approximately 39 years old. Medium-low register with a dry, understated and slightly grainy quality. Speaks fluent Spanish with a clearly perceptible but natural Galician-influenced accent and melodic regional intonation. Measured pace, crisp articulation and deliberate pauses that support deadpan humour. The delivery should remain calm and almost straight-faced even when the words are ironic or absurd. Avoid a comic, exaggerated or folkloric Galician accent."
+voice_reference_text = "La explicación parece bastante sencilla. Lo complicado será conseguir que funcione exactamente como han prometido. De momento, tenemos un anuncio, varias expectativas y una cantidad de preguntas que no cabe en la nota de prensa."
+
+[[speakers]]
+id = "Inter_4"
+name = "Carmen García"
+voice_description = "Adult female voice, approximately 43 years old. Warm, full mid-range voice with an expressive, emotionally responsive tone. Speaks cultivated, fluent Spanish with a strongly recognisable but authentic Córdoba Andalusian accent. Natural Andalusian consonant weakening and local melodic intonation should be audible without distorting words or reducing intelligibility. Rich, clear diction and a lively range of emotion; can move from gentle empathy to firm conviction. Never imitate a caricature or a folkloric stereotype."
+voice_reference_text = "Y es que, cuando hablamos de estas cifras, conviene recordar que detrás hay personas y vidas muy distintas. Podemos analizar los datos con todo el rigor del mundo, pero no deberíamos olvidar lo que significan en la realidad cotidiana."
+
+[[speakers]]
+id = "Inter_5"
+name = "Paul Schmidt"
+voice_description = "Young adult male voice, approximately 21 years old. Light, clear mid-range register with youthful energy and a relaxed conversational texture. Speaks fluent, grammatically correct Spanish with a clearly noticeable British English-influenced accent and English-shaped intonation. The accent should be consistent and recognisable, but the Spanish must sound confident and fully fluent, never broken or hesitant. Agile pacing, spontaneous phrasing and natural articulation. English words, when present in the script, should sound naturally British. Avoid a childish, exaggerated or cartoonishly foreign delivery."
+voice_reference_text = "Vale, makes sense, pero hay un detalle que se nos está escapando. La tecnología puede hacer esto mucho más rápido, sí, pero eso no significa que el resultado sea siempre fiable. Hay que mirar cómo funciona de verdad, no solo lo bien que queda en la demo."

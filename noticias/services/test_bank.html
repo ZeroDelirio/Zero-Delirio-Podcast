@@ -1,0 +1,239 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Zero Delirio · Banco de pruebas</title>
+  <style>
+    body { font: 16px system-ui; color: #e5e9f1; background: #151923; max-width: 1100px; margin: 2rem auto; padding: 0 1rem }
+    h1, h2 { color: #fff }
+    button, select { font: inherit; padding: .55rem .8rem; margin: .2rem; border-radius: 6px; border: 1px solid #536078 }
+    button { cursor: pointer; background: #293b62; color: white }
+    button:disabled { opacity: .45; cursor: default }
+    main { display: grid; grid-template-columns: minmax(230px, 1fr) minmax(0, 2fr); gap: 1rem }
+    section { background: #202635; border: 1px solid #354052; border-radius: 10px; padding: 1rem; margin: 1rem 0 }
+    .stage { display: block; width: 95%; text-align: left; background: #293244 }
+    pre { white-space: pre-wrap; overflow-wrap: anywhere; max-height: 65vh; overflow: auto; background: #151923; padding: 1rem }
+    small { color: #aab8cf }
+    audio { width: 100% }
+    label { display: block; margin: .5rem }
+    a { color: #a9c8ff }
+    @media (max-width: 700px) { main { display: block } }
+  </style>
+</head>
+<body>
+  <h1>Zero Delirio</h1>
+  <p>Banco de pruebas · Ejecución aislada</p>
+  <button id="new">Nueva sesión</button>
+  <select id="sessions" aria-label="Sesiones"></select>
+  <section>
+    <h2>Control de ejecución</h2>
+    <p id="status">Sin sesión activa</p>
+    <button id="run">Ejecutar etapa</button>
+    <button id="skip">Omitir etapa</button>
+    <button id="auto">Continuar automáticamente</button>
+    <button id="stop">Detener al próximo hito</button>
+    <div id="targets"></div>
+    <small>La publicación siempre requiere una decisión. Selecciona los destinos antes de ejecutarla.</small>
+  </section>
+  <main>
+    <section>
+      <h2>Hitos</h2>
+      <div id="stages"></div>
+    </section>
+    <section>
+      <h2 id="heading">Resultado</h2>
+      <div id="media"></div>
+      <pre id="result">Selecciona un hito terminado.</pre>
+      <details>
+        <summary>Datos completos en JSON</summary>
+        <pre id="raw"></pre>
+      </details>
+    </section>
+  </main>
+  <script>
+    const labels = LABELS_PLACEHOLDER;
+    const element = id => document.getElementById(id);
+    let session = null;
+    let activeSession = null;
+    let activeState = null;
+    let lastShown = null;
+    let targets = [];
+
+    async function request(path, data) {
+      const options = data === undefined ? {} : {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify(data)
+      };
+      const response = await fetch(path, options);
+      if (!response.ok) throw Error(await response.text());
+      return response.json();
+    }
+
+    function fail(error) {
+      element('status').textContent = error.message;
+    }
+
+    async function refreshSessions() {
+      const data = await request('/sessions');
+      targets = data.targets;
+      activeSession = data.active;
+      const select = element('sessions');
+      const signature = data.sessions.join(',');
+      if (select.dataset.signature === signature) return;
+      select.dataset.signature = signature;
+      select.replaceChildren();
+      for (const id of data.sessions) {
+        const option = document.createElement('option');
+        option.value = id;
+        option.textContent = id;
+        select.append(option);
+      }
+      if (session) select.value = session;
+    }
+
+    function renderTargets() {
+      const container = element('targets');
+      container.replaceChildren();
+      if (activeState?.waiting !== 'publish' || session !== activeSession) return;
+      const heading = document.createElement('p');
+      heading.textContent = 'Destinos de publicación';
+      container.append(heading);
+      for (const target of targets) {
+        const label = document.createElement('label');
+        const input = document.createElement('input');
+        input.type = 'checkbox';
+        input.value = target.name;
+        input.checked = target.provider === 'local';
+        label.append(input, document.createTextNode(' ' + target.name + ' · ' + target.provider));
+        container.append(label);
+      }
+    }
+
+    function describe(stage, data) {
+      if (stage === 'collect' || stage === 'prepare') {
+        return data.map(a => a.title + ' · ' + a.source + ' · ' + a.published_at).join('\n\n');
+      }
+      if (stage === 'rank') {
+        return data.map(e => e.article.title + ' · importancia ' + e.score +
+          ' · singularidad ' + e.distinctiveness).join('\n\n');
+      }
+      if (stage === 'select') {
+        return data.map(s => s.headline + ' · ' + s.verification + '\n' + s.summary).join('\n\n');
+      }
+      if (stage === 'podcast') {
+        const segments = data.segments.map(s => [
+          s.title, s.transition?.text, ...s.lines.map(line => line.speaker + ': ' + line.text)
+        ].filter(Boolean).join('\n'));
+        return [data.episode_title, data.presentation?.text, ...segments, data.farewell?.text]
+          .filter(Boolean).join('\n\n');
+      }
+      if (stage === 'save') {
+        return data.stories.map(s => s.title + ' · ' + s.verification + '\n' + s.summary).join('\n\n');
+      }
+      return JSON.stringify(data, null, 2);
+    }
+
+    async function show(stage) {
+      element('heading').textContent = labels[stage] || stage;
+      element('media').replaceChildren();
+      try {
+        const data = await request('/artifact?session=' + encodeURIComponent(session) + '&stage=' + stage);
+        element('result').textContent = describe(stage, data);
+        element('raw').textContent = JSON.stringify(data, null, 2);
+        if (stage === 'audio') {
+          const player = document.createElement('audio');
+          player.controls = true;
+          player.src = '/file?session=' + encodeURIComponent(session) + '&kind=mp3';
+          const link = document.createElement('a');
+          link.textContent = 'Descargar notas TXT';
+          link.href = '/file?session=' + encodeURIComponent(session) + '&kind=notes';
+          element('media').append(player, link);
+        }
+      } catch (error) {
+        element('result').textContent = error.message;
+      }
+    }
+
+    async function refreshState() {
+      if (!session) return;
+      const state = await request('/state?session=' + encodeURIComponent(session));
+      activeState = state;
+      element('status').textContent = state.status + ' · ' + (labels[state.waiting] || '') +
+        (state.error ? ' · ' + state.error : '');
+      const container = element('stages');
+      container.replaceChildren();
+      let latest = null;
+      for (const [key, label] of Object.entries(labels)) {
+        const stage = state.stages[key] || {};
+        if (stage.status === 'ok') latest = key;
+        const button = document.createElement('button');
+        button.className = 'stage';
+        const elapsed = stage.started_at && stage.finished_at
+          ? ((Date.parse(stage.finished_at) - Date.parse(stage.started_at)) / 1000).toFixed(1) + ' s'
+          : '';
+        button.textContent = label + ' · ' + (stage.status || 'pendiente') + ' ' + elapsed;
+        button.disabled = stage.status !== 'ok';
+        button.onclick = () => show(key);
+        container.append(button);
+      }
+      if (latest && lastShown !== session + ':' + latest) {
+        lastShown = session + ':' + latest;
+        await show(latest);
+      }
+      const waiting = state.status === 'waiting' && session === activeSession;
+      for (const id of ['run', 'skip', 'auto']) element(id).disabled = !waiting;
+      element('stop').disabled = session !== activeSession || ['finished', 'failed', 'cancelled'].includes(state.status);
+      const targetKey = session + ':' + state.waiting;
+      if (element('targets').dataset.key !== targetKey) {
+        element('targets').dataset.key = targetKey;
+        renderTargets();
+      }
+    }
+
+    async function update() {
+      try {
+        await refreshSessions();
+        await refreshState();
+      } catch (error) {
+        fail(error);
+      }
+    }
+
+    element('new').onclick = async () => {
+      try {
+        const data = await request('/start', {});
+        session = data.id;
+        activeSession = data.id;
+        element('result').textContent = 'Selecciona un hito terminado.';
+        element('raw').textContent = '';
+        element('media').replaceChildren();
+        await update();
+      } catch (error) {
+        fail(error);
+      }
+    };
+    element('sessions').onchange = async () => {
+      session = element('sessions').value;
+      await refreshState();
+    };
+    for (const [id, action] of [['run', 'run'], ['skip', 'skip'], ['auto', 'auto'], ['stop', 'stop']]) {
+      element(id).onclick = async () => {
+        try {
+          const selected = Array.from(element('targets').querySelectorAll('input:checked')).map(i => i.value);
+          await request('/decision', {action, targets: selected});
+          await refreshState();
+        } catch (error) {
+          fail(error);
+        }
+      };
+    }
+    refreshSessions().then(() => {
+      session = element('sessions').value;
+      update();
+    }).catch(fail);
+    setInterval(update, 1500);
+  </script>
+</body>
+</html>
