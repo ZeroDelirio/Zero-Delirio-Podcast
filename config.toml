@@ -297,7 +297,7 @@ max_words_sec = 4.5
 # Para publicar en Internet configura public_base_url y el alojamiento.
 provider = "github-pages"
 directory = "data/public"
-public_base_url = "https://zerodelirio.github.io/Zero-Delirio-Podcast/data/public"
+public_base_url = "https://zerodelirio.github.io/Zero-Delirio-Podcast"
 title = "Zero Delirio"
 description = "Zero Delirio, informativo diario de noticias internacionales."
 language = "es"

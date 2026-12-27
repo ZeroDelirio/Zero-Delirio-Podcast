@@ -76,16 +76,16 @@ El banco de pruebas solo publica si seleccionas el destino. Para un destino WebD
 
 ## Opción GitHub Pages
 
-GitHub Pages sirve los archivos del repositorio por HTTPS sin coste y sin límite de subida relevante para este proyecto. Cada episodio ocupa unos 16 MB a 320 kb/s; el repositorio admitiría decenas de episodios antes de rozar los límites anunciados por GitHub, pero conviene revisar el tamaño total con `du -sh data/public` de vez en cuando.
+GitHub Pages sirve el contenido de `data/public` por HTTPS sin coste y sin límite de subida relevante para este proyecto: el workflow `pages.yml` publica como raíz del sitio ese directorio, de modo que la URL pública solo expone el `feed.xml` y los MP3 (la carpeta `items/` de metadatos queda excluida por `.gitignore` y nunca llega al sitio). Cada episodio ocupa unos 16 MB a 320 kb/s; el repositorio admitiría decenas de episodios antes de rozar los límites anunciados por GitHub, pero conviene revisar el tamaño total con `du -sh data/public` de vez en cuando.
 
-1. En la configuración del repositorio en GitHub, activa Pages con la rama `main` y la carpeta raíz del repositorio. La URL base queda `https://zerodelirio.github.io/Zero-Delirio-Podcast/`.
+1. En la configuración del repositorio en GitHub, activa Pages con la fuente «GitHub Actions» (el despliegue lo hace `pages.yml` en cada empuje a `main`). La URL base queda `https://zerodelirio.github.io/Zero-Delirio-Podcast/`, que coincide con la raíz del sitio publicado.
 2. Configura `config.toml`:
 
 ```toml
 [publishing]
 provider = "github-pages"
 directory = "data/public"
-public_base_url = "https://zerodelirio.github.io/Zero-Delirio-Podcast/data/public"
+public_base_url = "https://zerodelirio.github.io/Zero-Delirio-Podcast"
 title = "Zero Delirio"
 description = "Informativo diario de noticias internacionales."
 language = "es"
@@ -93,7 +93,7 @@ author = "Zero Delirio"
 image_url = ""
 ```
 
-3. La producción con `provider = "github-pages"` no ejecuta git. El adaptador deja los MP3, el feed y los metadatos en `data/public` y devuelve el estado `prepared`. Los MP3 se siguen del repositorio; `data/public/items/` queda excluido por `.gitignore`.
+3. La producción con `provider = "github-pages"` no ejecuta git. El adaptador deja los MP3, el feed y los metadatos en `data/public` y devuelve el estado `prepared`. Los MP3 se siguen del repositorio; `data/public/items/` queda excluido por `.gitignore`, por lo que los metadatos no se publican en el sitio ni viajan al empuje.
 4. Para subir los cambios, genera primero el episodio y luego ejecuta el script preparado para ello:
 
 ```bash
@@ -109,7 +109,9 @@ Para regenerar el feed sin publicar nada, a partir de los registros JSON de `dat
 
 Limitación conocida: GitHub Pages sirve los `.mp3` con `Content-Type: audio/mp3`, mientras el feed declara `type="audio/mpeg"` según la convención RSS. Los clientes de podcasts aceptan ambos y detectan el contenido por sí mismos, pero algunos validadores estrictos pueden señalar la diferencia.
 
-5. Comprueba en una ventana sin sesión que `https://zerodelirio.github.io/Zero-Delirio-Podcast/data/public/feed.xml` contiene RSS y que cada `enclosure` apunta a una URL HTTPS que descarga su MP3. El primer despliegue puede tardar uno o dos minutos en estar disponible.
+5. Comprueba en una ventana sin sesión que `https://zerodelirio.github.io/Zero-Delirio-Podcast/feed.xml` contiene RSS y que cada `enclosure` apunta a una URL HTTPS que descarga su MP3. El primer despliegue puede tardar uno o dos minutos en estar disponible.
+
+Nota sobre la migración de URL: al publicar `data/public` como raíz del sitio, el feed pasa de `.../Zero-Delirio-Podcast/data/public/feed.xml` a `.../Zero-Delirio-Podcast/feed.xml` y los MP3 se sirven desde la raíz. Las URLs anteriores dejan de responder tras el despliegue. Si el feed ya está dado de alta en iVoox Podcasters, actualiza allí la URL del feed; los clientes que ya hayan descargado el feed la refrescarán en la siguiente actualización.
 
 ## Capacidad
 
